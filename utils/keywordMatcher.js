@@ -1,7 +1,24 @@
 const config = require('./config');
 const { BUYER_KEYWORDS, DONE_KEYWORDS } = config;
 
+/**
+ * Counts the number of words in text, ignoring trailing question marks "?" (and trailing "!").
+ * E.g. "is it available ?" -> 3 words
+ *      "is it available?"  -> 3 words
+ *      "is it available"   -> 3 words
+ *      "we need to buy two pens" -> 6 words
+ */
+function countWords(text) {
+    if (!text || typeof text !== 'string') return 0;
+    const cleaned = text.trim().replace(/[\s?!]+$/, '').trim();
+    if (!cleaned) return 0;
+    return cleaned.split(/\s+/).filter(Boolean).length;
+}
+
 function isBuyerKeyword(text) {
+    const maxWords = config.MAX_BUYER_MESSAGE_WORDS || 3;
+    if (countWords(text) > maxWords) return null;
+
     const lower = normalizeText(text);
     if (!lower) return null;
 
@@ -15,7 +32,18 @@ function isBuyerKeyword(text) {
         }
 
         const regex = new RegExp(`(^|[^a-z0-9])${escapeRegex(keyword)}([^a-z0-9]|$)`, 'i');
-        return regex.test(lower);
+        if (regex.test(lower)) return true;
+
+        // Also test keyword without trailing question mark if keyword has "?"
+        if (keyword.endsWith('?')) {
+            const kwWithoutQ = keyword.replace(/\?+$/, '').trim();
+            if (kwWithoutQ) {
+                const regexWithoutQ = new RegExp(`(^|[^a-z0-9])${escapeRegex(kwWithoutQ)}([^a-z0-9]|$)`, 'i');
+                if (regexWithoutQ.test(lower)) return true;
+            }
+        }
+
+        return false;
     });
     return matched || null;
 }
@@ -95,4 +123,4 @@ function normalizeText(value) {
     return typeof value === 'string' ? value.toLowerCase().trim() : '';
 }
 
-module.exports = { isBuyerKeyword, isDoneKeyword, isTimeKeyword, isSellMessageSubstring };
+module.exports = { countWords, isBuyerKeyword, isDoneKeyword, isTimeKeyword, isSellMessageSubstring };

@@ -20,7 +20,7 @@ MEAL_DINNER_START=19:30
 MEAL_DINNER_END=21:30
 
 # ─── Seller Info ────────────────────────────────────────────────
-UPI_ID=mveen3@jio
+UPI_ID=naveen3@kotakbank
 QR_IMAGE_PATH=utils/qr.png
 
 # ─── Defaults ───────────────────────────────────────────────────
@@ -42,6 +42,7 @@ BUYER_EXTEND_TIME_MS=60000
 BUYER_EXTEND_WARNING_MS=10000
 
 # ─── Keywords ───────────────────────────────────────────────────
+MAX_BUYER_MESSAGE_WORDS=3
 BUYER_KEYWORDS=buy, want, wants, available, available?, interested, need, qr, breakfast, sold, wanna, is it there, kharidna, chahiye, chaiye, dedo, bhejo, bhej, take
 DONE_KEYWORDS=done, paid, sent, pay, kar diya
 TIME_KEYWORDS=time, extra time, need time, more time, wait

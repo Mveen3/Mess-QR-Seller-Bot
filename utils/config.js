@@ -174,6 +174,7 @@ const settings = {
     BUYER_EXTEND_WARNING_MS: getNumber(raw, 'BUYER_EXTEND_WARNING_MS') || 10000,
 
     BUYER_KEYWORDS: getList(raw, 'BUYER_KEYWORDS'),
+    MAX_BUYER_MESSAGE_WORDS: getNumber(raw, 'MAX_BUYER_MESSAGE_WORDS') || 3,
     DONE_KEYWORDS: getList(raw, 'DONE_KEYWORDS'),
     TIME_KEYWORDS: getList(raw, 'TIME_KEYWORDS'),
 

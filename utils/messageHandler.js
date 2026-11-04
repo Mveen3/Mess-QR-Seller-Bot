@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { MessageMedia } = require('whatsapp-web.js');
 const config = require('./config');
-const { isBuyerKeyword, isDoneKeyword, isTimeKeyword, isSellMessageSubstring } = require('./keywordMatcher');
+const { countWords, isBuyerKeyword, isDoneKeyword, isTimeKeyword, isSellMessageSubstring } = require('./keywordMatcher');
 const { isBlockedWid, isBlockedContact } = require('./blocklist');
 const { extractPrice } = require('./priceParser');
 const { getCurrentPrice, stopScheduler, getCurrentMeal, restartScheduler } = require('./priceScheduler');
@@ -172,6 +172,20 @@ async function handleMessage(msg, client) {
         stats.messagesReceived++;
         const quoteLog = quotedText ? ` (reply to: "${quotedText.replace(/\r?\n/g, ' ')}")` : '';
         console.log(`📩 [Handler] DM from ${senderName}: "${body}"${quoteLog}`);
+
+        // ── Filter: Ignore messages longer than 3 words (not a buy message) ──
+        // When a message is more than 3 words long, it is not a buying message (e.g. "we need to buy two pens", "I want your laptop").
+        // Trailing question mark "?" is not counted as a word (e.g. "is it available ?", "is it available?", "is it available" are 3 words).
+        // Simply ignore such messages and do not send any payment instruction.
+        const isFromCurrentBuyer = Boolean(currentBuyer && senderId === currentBuyer.id);
+        const isTestingRevert = Boolean(allowTestingRevert && stats.buyerId === senderId && body.toLowerCase() === 'testing');
+        const isSellTemplateMessage = Boolean(isSellMessageSubstring(body));
+        const maxWords = config.MAX_BUYER_MESSAGE_WORDS || 3;
+
+        if (!isFromCurrentBuyer && !isTestingRevert && !isSellTemplateMessage && countWords(body) > maxWords) {
+            console.log(`ℹ️  [Handler] Ignored non-buy message from ${senderName} (> ${maxWords} words: "${body}").`);
+            return;
+        }
 
         // ── Already sold ────────────────────────────────────────
         if (sold) {
